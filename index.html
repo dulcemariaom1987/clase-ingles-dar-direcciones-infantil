@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🗺️ English Adventure: Giving Directions!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --sky: #4ECDC4;
+    --sun: #FFE66D;
+    --coral: #FF6B6B;
+    --purple: #A855F7;
+    --green: #22C55E;
+    --blue: #3B82F6;
+    --orange: #F97316;
+    --pink: #EC4899;
+    --dark: #1E1B4B;
+    --light: #F0F9FF;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== FLOATING STARS ========== */
+  .stars-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .star {
+    position: absolute; font-size: 20px;
+    animation: floatStar 6s ease-in-out infinite;
+    opacity: 0.6;
+  }
+  @keyframes floatStar {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+  }
+
+  /* ========== MAIN WRAPPER ========== */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* ========== HERO HEADER ========== */
+  .hero {
+    background: var(--white);
+    border-radius: 32px;
+    padding: 36px 24px 28px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 10px;
+    background: linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4, #A855F7, #FF6B6B);
+    background-size: 200% 100%;
+    animation: rainbowBar 3s linear infinite;
+  }
+  @keyframes rainbowBar {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+  .hero-emoji {
+    font-size: 72px;
+    animation: bounce 2s ease-in-out infinite;
+    display: block; margin-bottom: 8px;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(28px, 6vw, 52px);
+    background: linear-gradient(135deg, #FF6B6B, #A855F7, #3B82F6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1; margin-bottom: 6px;
+  }
+  .hero-subtitle {
+    font-size: 16px; color: #6B7280; font-weight: 700;
+    background: #F3F4F6; border-radius: 20px;
+    padding: 6px 16px; display: inline-block; margin-top: 6px;
+  }
+  .timer-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin-top: 18px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 16px; padding: 10px 20px; color: white;
+    font-weight: 800; font-size: 15px;
+  }
+  .timer-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; background: rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 2px 12px;
+    min-width: 72px; text-align: center;
+  }
+  .nav-dots {
+    display: flex; justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap;
+  }
+  .nav-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #E5E7EB; cursor: pointer; transition: all .3s;
+    border: none;
+  }
+  .nav-dot.active { background: #A855F7; transform: scale(1.4); }
+  .nav-dot.done { background: #22C55E; }
+
+  /* ========== SECTION CARD ========== */
+  .section-card {
+    background: var(--white);
+    border-radius: 28px;
+    padding: 28px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    margin-bottom: 24px;
+    display: none;
+    animation: slideIn .5s ease;
+  }
+  .section-card.active { display: block; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 20px; padding: 6px 16px;
+    font-weight: 800; font-size: 13px; margin-bottom: 14px;
+    color: white; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .badge-lesson { background: linear-gradient(135deg, #3B82F6, #8B5CF6); }
+  .badge-game { background: linear-gradient(135deg, #F97316, #EC4899); }
+  .badge-practice { background: linear-gradient(135deg, #22C55E, #4ECDC4); }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(22px, 4vw, 32px);
+    color: var(--dark); margin-bottom: 6px; line-height: 1.2;
+  }
+  .section-intro {
+    color: #4B5563; font-size: 15px; line-height: 1.6; margin-bottom: 20px;
+  }
+
+  /* ========== VOCABULARY CARDS ========== */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px; margin: 18px 0;
+  }
+  .vocab-card {
+    border-radius: 20px; padding: 18px 14px; text-align: center;
+    cursor: pointer; transition: all .3s; position: relative;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    border: 3px solid transparent;
+  }
+  .vocab-card:hover { transform: translateY(-6px) scale(1.03); }
+  .vocab-card:active { transform: scale(.96); }
+  .vocab-card.playing { border-color: #22C55E; animation: pulse .6s ease; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+  .vocab-emoji { font-size: 42px; display: block; margin-bottom: 8px; }
+  .vocab-english {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px; color: var(--dark); display: block;
+  }
+  .vocab-spanish { font-size: 13px; color: #6B7280; font-weight: 700; margin-top: 2px; display: block; }
+  .vocab-phonetic { font-size: 11px; color: #9CA3AF; margin-top: 2px; font-style: italic; display: block; }
+  .sound-btn {
+    margin-top: 8px; background: rgba(255,255,255,0.7);
+    border: none; border-radius: 50%; width: 36px; height: 36px;
+    font-size: 18px; cursor: pointer; transition: all .2s;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .sound-btn:hover { background: white; transform: scale(1.15); }
+
+  /* COLORS */
+  .vc-red { background: linear-gradient(135deg, #FEE2E2, #FECACA); }
+  .vc-blue { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+  .vc-green { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+  .vc-yellow { background: linear-gradient(135deg, #FEF9C3, #FEF08A); }
+  .vc-purple { background: linear-gradient(135deg, #F3E8FF, #E9D5FF); }
+  .vc-orange { background: linear-gradient(135deg, #FFEDD5, #FED7AA); }
+  .vc-pink { background: linear-gradient(135deg, #FCE7F3, #FBCFE8); }
+  .vc-teal { background: linear-gradient(135deg, #CCFBF1, #99F6E4); }
+
+  /* ========== PHRASE CARDS ========== */
+  .phrase-card {
+    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+    border-radius: 18px; padding: 16px 20px; margin: 10px 0;
+    border-left: 5px solid #3B82F6;
+    display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap;
+  }
+  .phrase-english {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px; color: #1E40AF; flex: 1; min-width: 160px;
+  }
+  .phrase-spanish { color: #4B5563; font-size: 14px; font-weight: 700; flex: 1; min-width: 120px; }
+
+  /* ========== BUTTONS ========== */
+  .btn {
+    border: none; border-radius: 16px; padding: 12px 28px;
+    font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 15px; cursor: pointer; transition: all .25s;
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: white; box-shadow: 0 4px 15px rgba(139,92,246,.4);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    color: white; box-shadow: 0 4px 15px rgba(34,197,94,.4);
+  }
+  .btn-orange {
+    background: linear-gradient(135deg, #F97316, #EA580C);
+    color: white; box-shadow: 0 4px 15px rgba(249,115,22,.4);
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    color: white;
+  }
+  .btn-nav {
+    background: linear-gradient(135deg, #4ECDC4, #3B82F6);
+    color: white; box-shadow: 0 4px 15px rgba(78,205,196,.4);
+    font-size: 16px; padding: 14px 32px; border-radius: 20px;
+    width: 100%; justify-content: center; margin-top: 20px;
+  }
+
+  /* ========== GAME ELEMENTS ========== */
+  .game-score-bar {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+    background: #F9FAFB; border-radius: 16px; padding: 12px 18px;
+    flex-wrap: wrap;
+  }
+  .score-label { font-weight: 800; color: #374151; font-size: 14px; }
+  .score-value {
+    font-family: 'Fredoka One', cursive; font-size: 24px;
+    background: linear-gradient(135deg, #F97316, #EC4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .lives { font-size: 20px; letter-spacing: 2px; }
+
+  /* MATCHING GAME */
+  .match-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    background: #F3F4F6; border: 3px solid #E5E7EB;
+    border-radius: 14px; padding: 12px 16px;
+    font-weight: 700; font-size: 15px; cursor: pointer;
+    transition: all .2s; text-align: center;
+    user-select: none;
+  }
+  .match-item:hover { background: #E0E7FF; border-color: #6366F1; }
+  .match-item.selected { background: #DDD6FE; border-color: #8B5CF6; transform: scale(1.04); }
+  .match-item.correct { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .match-item.wrong { background: #FEE2E2; border-color: #EF4444; animation: shake .4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* DRAG AND DROP MAP */
+  .map-container {
+    position: relative; border-radius: 20px; overflow: hidden;
+    background: linear-gradient(135deg, #BBF7D0, #DCFCE7);
+    border: 3px solid #22C55E; margin: 16px 0;
+    min-height: 320px;
+  }
+  .map-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 64px);
+    gap: 2px; padding: 10px;
+  }
+  .map-cell {
+    border-radius: 8px; border: 2px dashed rgba(0,0,0,.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; transition: all .2s;
+    min-height: 60px;
+  }
+  .map-cell.road { background: rgba(209,213,219,.5); }
+  .map-cell.building { background: rgba(147,197,253,.4); font-size: 28px; }
+  .map-cell.highlight { border: 2px solid #F97316; background: rgba(249,115,22,.1); }
+  .path-step {
+    display: inline-block; background: white; border-radius: 10px;
+    padding: 4px 10px; margin: 4px; font-weight: 700; font-size: 13px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  }
+
+  /* WORD BANK */
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+    background: #FFFBEB; border-radius: 16px; padding: 14px;
+    border: 2px dashed #FCD34D;
+  }
+  .word-chip {
+    background: white; border: 2px solid #E5E7EB;
+    border-radius: 20px; padding: 6px 14px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: all .2s; color: var(--dark);
+  }
+  .word-chip:hover { background: #EEF2FF; border-color: #6366F1; transform: translateY(-2px); }
+  .word-chip.used { opacity: .35; pointer-events: none; text-decoration: line-through; }
+
+  /* FILL IN BLANKS */
+  .sentence-row {
+    background: #F9FAFB; border-radius: 14px; padding: 14px 18px;
+    margin: 10px 0; font-size: 16px; font-weight: 700; color: var(--dark);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    line-height: 2;
+  }
+  .blank-input {
+    border: 3px solid #D1D5DB; border-radius: 10px;
+    padding: 4px 10px; font-size: 15px; font-family: 'Nunito', sans-serif;
+    font-weight: 700; width: 120px; text-align: center;
+    outline: none; transition: all .2s; background: white;
+  }
+  .blank-input:focus { border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139,92,246,.15); }
+  .blank-input.correct { border-color: #22C55E; background: #DCFCE7; color: #166534; }
+  .blank-input.wrong { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
+
+  /* MULTIPLE CHOICE */
+  .mc-question {
+    background: linear-gradient(135deg, #F0F9FF, #E0F2FE);
+    border-radius: 18px; padding: 18px 20px; margin: 14px 0;
+    border-left: 5px solid #3B82F6;
+  }
+  .mc-q-text {
+    font-size: 16px; font-weight: 800; color: var(--dark); margin-bottom: 12px;
+  }
+  .mc-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mc-opt {
+    background: white; border: 2px solid #E5E7EB;
+    border-radius: 12px; padding: 8px 16px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: all .2s; color: var(--dark);
+  }
+  .mc-opt:hover { border-color: #3B82F6; background: #EFF6FF; }
+  .mc-opt.correct { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .mc-opt.wrong { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+  .mc-opt.disabled { pointer-events: none; opacity: .7; }
+
+  /* MAZE GAME */
+  .maze-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  #mazeCanvas {
+    border-radius: 16px; border: 4px solid #A855F7;
+    box-shadow: 0 8px 24px rgba(168,85,247,.3);
+    max-width: 100%; cursor: default;
+  }
+  .maze-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .maze-dir-btn {
+    width: 56px; height: 56px; border-radius: 14px;
+    border: none; font-size: 22px; cursor: pointer;
+    background: linear-gradient(135deg, #A855F7, #7C3AED);
+    color: white; transition: all .2s; font-weight: 900;
+    box-shadow: 0 4px 12px rgba(168,85,247,.4);
+  }
+  .maze-dir-btn:hover { transform: scale(1.1); }
+  .maze-dir-btn:active { transform: scale(.93); }
+  .dir-pad {
+    display: grid; grid-template-areas: ". up ." "left . right" ". down .";
+    grid-template-columns: 56px 56px 56px; gap: 6px;
+  }
+  .dir-up { grid-area: up; }
+  .dir-left { grid-area: left; }
+  .dir-right { grid-area: right; }
+  .dir-down { grid-area: down; }
+
+  /* STORY BUILDER */
+  .story-box {
+    background: #FFFBEB; border: 3px dashed #FCD34D;
+    border-radius: 18px; padding: 18px; min-height: 100px;
+    font-size: 15px; line-height: 1.8; color: var(--dark); font-weight: 600;
+  }
+  .story-scene {
+    font-size: 40px; text-align: center; margin: 10px 0;
+    animation: scenePop .4s ease;
+  }
+  @keyframes scenePop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  .story-choices { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .story-choice-btn {
+    background: white; border: 2px solid #E5E7EB;
+    border-radius: 14px; padding: 10px 18px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: all .2s;
+  }
+  .story-choice-btn:hover { border-color: #F97316; background: #FFF7ED; transform: translateY(-2px); }
+
+  /* FEEDBACK TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: white; border-radius: 20px; padding: 14px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.2); z-index: 1000;
+    font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 10px;
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .toast.success { border-left: 5px solid #22C55E; }
+  .toast.error { border-left: 5px solid #EF4444; }
+
+  /* CONFETTI (CSS only approach) */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px;
+    top: -10px; z-index: 999; pointer-events: none;
+    animation: confettiFall 3s linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* PROGRESS */
+  .progress-wrap { margin: 14px 0; }
+  .progress-label { font-size: 13px; font-weight: 700; color: #6B7280; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-track {
+    height: 12px; background: #E5E7EB; border-radius: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 10px; transition: width 1s ease;
+    background: linear-gradient(90deg, #22C55E, #4ECDC4);
+  }
+
+  /* TROPHY / END SCREEN */
+  .end-screen {
+    text-align: center; padding: 20px 0;
+  }
+  .trophy { font-size: 80px; animation: trophySpin 2s ease infinite; display: block; margin-bottom: 8px; }
+  @keyframes trophySpin {
+    0%,100% { transform: rotate(-10deg) scale(1); }
+    50% { transform: rotate(10deg) scale(1.1); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .vocab-grid { grid-template-columns: repeat(2, 1fr); }
+    .match-grid { grid-template-columns: 1fr; }
+    .match-col:last-child { margin-top: 0; }
+  }
+
+  /* ILLUSTRATION STRIP */
+  .street-scene {
+    background: linear-gradient(180deg, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #90EE90 100%);
+    border-radius: 20px; padding: 16px; margin: 16px 0; position: relative;
+    min-height: 100px; display: flex; align-items: flex-end; justify-content: space-around;
+    overflow: hidden;
+  }
+  .street-scene::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 28px;
+    background: #708090;
+  }
+  .building-item { font-size: 42px; z-index: 1; animation: buildingFloat 3s ease-in-out infinite; }
+  .building-item:nth-child(2) { animation-delay: .5s; }
+  .building-item:nth-child(3) { animation-delay: 1s; }
+  @keyframes buildingFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* SECTION NAV */
+  .section-nav { display: flex; gap: 10px; margin-top: 20px; justify-content: space-between; flex-wrap: wrap; }
+  .result-msg { font-size: 22px; text-align: center; font-weight: 800; padding: 14px; border-radius: 14px; margin: 12px 0; }
+  .result-msg.success { background: #DCFCE7; color: #166534; }
+  .result-msg.error { background: #FEE2E2; color: #991B1B; }
+
+  textarea.big-input {
+    width: 100%; border: 3px solid #D1D5DB; border-radius: 14px;
+    padding: 12px 16px; font-size: 15px; font-family: 'Nunito', sans-serif;
+    font-weight: 600; min-height: 90px; resize: vertical; outline: none;
+    transition: border-color .2s;
+  }
+  textarea.big-input:focus { border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139,92,246,.15); }
+
+  input.text-input {
+    border: 3px solid #D1D5DB; border-radius: 14px;
+    padding: 10px 16px; font-size: 15px; font-family: 'Nunito', sans-serif;
+    font-weight: 700; outline: none; transition: all .2s; background: white; width: 100%;
+    margin: 6px 0;
+  }
+  input.text-input:focus { border-color: #8B5CF6; }
+
+  .hint-box {
+    background: #FFFBEB; border: 2px solid #FCD34D; border-radius: 14px;
+    padding: 12px 16px; font-size: 14px; color: #92400E; font-weight: 700;
+    margin: 10px 0;
+  }
+  .section-divider { height: 3px; background: linear-gradient(90deg, transparent, #E5E7EB, transparent); margin: 20px 0; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Floating stars background -->
+<div class="stars-bg" id="starsBg"></div>
+
+<div class="wrapper">
+
+  <!-- ======== HERO ======== -->
+  <div class="hero">
+    <span class="hero-emoji">🗺️</span>
+    <h1>English Adventure!<br>Giving Directions</h1>
+    <div class="hero-subtitle">👧 Para niños de 9–10 años &nbsp;•&nbsp; ⏰ 1 hora &nbsp;•&nbsp; 🎮 ¡Aprender jugando!</div>
+    <div class="timer-bar">
+      <span>⏱️ Tiempo de clase:</span>
+      <span class="timer-display" id="classTimer">60:00</span>
+      <button class="btn btn-primary" onclick="toggleTimer()" id="timerBtn" style="padding:8px 16px;font-size:13px;">▶ Iniciar</button>
+    </div>
+    <div class="nav-dots" id="navDots"></div>
+  </div>
+
+  <!-- ====================================================
+       SECCIÓN 1: BIENVENIDA Y VOCABULARIO
+  ===================================================== -->
+  <div class="section-card active" id="sec1">
+    <span class="section-badge badge-lesson">📚 Lección 1 de 8</span>
+    <h2 class="section-title">👋 ¡Bienvenidos a la Clase!</h2>
+    <p class="section-intro">
+      Hoy vamos a aprender a <strong>dar direcciones en inglés</strong>. 
+      Imagina que eres el guía de una ciudad. ¡Serás increíble! 🏙️<br><br>
+      Primero, vamos a aprender las <strong>palabras clave</strong>. 
+      <em>Haz clic en cada tarjeta para escuchar la pronunciación. 🔊</em>
+    </p>
+
+    <div class="street-scene">
+      <span class="building-item">🏫</span>
+      <span class="building-item">🏪</span>
+      <span class="building-item">🏠</span>
+      <span class="building-item">🌳</span>
+      <span class="building-item">🏦</span>
+    </div>
+
+    <h3 style="font-family:'Fredoka One',cursive;color:var(--dark);margin:16px 0 10px;font-size:22px;">🧭 Palabras de Dirección</h3>
+    <div class="vocab-grid">
+      <div class="vocab-card vc-red" onclick="speakWord('go straight')">
+        <span class="vocab-emoji">⬆️</span>
+        <span class="vocab-english">Go straight</span>
+        <span class="vocab-spanish">Sigue derecho</span>
+        <span class="vocab-phonetic">/goʊ streɪt/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('go straight')">🔊</button>
+      </div>
+      <div class="vocab-card vc-blue" onclick="speakWord('turn left')">
+        <span class="vocab-emoji">⬅️</span>
+        <span class="vocab-english">Turn left</span>
+        <span class="vocab-spanish">Gira a la izquierda</span>
+        <span class="vocab-phonetic">/tɜːrn left/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('turn left')">🔊</button>
+      </div>
+      <div class="vocab-card vc-green" onclick="speakWord('turn right')">
+        <span class="vocab-emoji">➡️</span>
+        <span class="vocab-english">Turn right</span>
+        <span class="vocab-spanish">Gira a la derecha</span>
+        <span class="vocab-phonetic">/tɜːrn raɪt/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('turn right')">🔊</button>
+      </div>
+      <div class="vocab-card vc-yellow" onclick="speakWord('stop')">
+        <span class="vocab-emoji">🛑</span>
+        <span class="vocab-english">Stop</span>
+        <span class="vocab-spanish">Para / Detente</span>
+        <span class="vocab-phonetic">/stɑːp/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('stop')">🔊</button>
+      </div>
+      <div class="vocab-card vc-purple" onclick="speakWord('cross the street')">
+        <span class="vocab-emoji">🚶</span>
+        <span class="vocab-english">Cross the street</span>
+        <span class="vocab-spanish">Cruza la calle</span>
+        <span class="vocab-phonetic">/krɔːs ðə striːt/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('cross the street')">🔊</button>
+      </div>
+      <div class="vocab-card vc-orange" onclick="speakWord('next to')">
+        <span class="vocab-emoji">🤝</span>
+        <span class="vocab-english">Next to</span>
+        <span class="vocab-spanish">Al lado de</span>
+        <span class="vocab-phonetic">/nekst tuː/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('next to')">🔊</button>
+      </div>
+      <div class="vocab-card vc-pink" onclick="speakWord('in front of')">
+        <span class="vocab-emoji">👁️</span>
+        <span class="vocab-english">In front of</span>
+        <span class="vocab-spanish">Frente a / Delante de</span>
+        <span class="vocab-phonetic">/ɪn frʌnt ɒv/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('in front of')">🔊</button>
+      </div>
+      <div class="vocab-card vc-teal" onclick="speakWord('behind')">
+        <span class="vocab-emoji">👀</span>
+        <span class="vocab-english">Behind</span>
+        <span class="vocab-spanish">Detrás de</span>
+        <span class="vocab-phonetic">/bɪˈhaɪnd/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('behind')">🔊</button>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <h3 style="font-family:'Fredoka One',cursive;color:var(--dark);margin:16px 0 10px;font-size:22px;">🏢 Lugares (Places)</h3>
+    <div class="vocab-grid">
+      <div class="vocab-card vc-blue" onclick="speakWord('school')">
+        <span class="vocab-emoji">🏫</span>
+        <span class="vocab-english">School</span>
+        <span class="vocab-spanish">Colegio / Escuela</span>
+        <span class="vocab-phonetic">/skuːl/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('school')">🔊</button>
+      </div>
+      <div class="vocab-card vc-red" onclick="speakWord('park')">
+        <span class="vocab-emoji">🌳</span>
+        <span class="vocab-english">Park</span>
+        <span class="vocab-spanish">Parque</span>
+        <span class="vocab-phonetic">/pɑːrk/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('park')">🔊</button>
+      </div>
+      <div class="vocab-card vc-yellow" onclick="speakWord('store')">
+        <span class="vocab-emoji">🏪</span>
+        <span class="vocab-english">Store</span>
+        <span class="vocab-spanish">Tienda</span>
+        <span class="vocab-phonetic">/stɔːr/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('store')">🔊</button>
+      </div>
+      <div class="vocab-card vc-orange" onclick="speakWord('hospital')">
+        <span class="vocab-emoji">🏥</span>
+        <span class="vocab-english">Hospital</span>
+        <span class="vocab-spanish">Hospital</span>
+        <span class="vocab-phonetic">/ˈhɑːspɪtl/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('hospital')">🔊</button>
+      </div>
+      <div class="vocab-card vc-green" onclick="speakWord('library')">
+        <span class="vocab-emoji">📚</span>
+        <span class="vocab-english">Library</span>
+        <span class="vocab-spanish">Biblioteca</span>
+        <span class="vocab-phonetic">/ˈlaɪbreri/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('library')">🔊</button>
+      </div>
+      <div class="vocab-card vc-purple" onclick="speakWord('supermarket')">
+        <span class="vocab-emoji">🛒</span>
+        <span class="vocab-english">Supermarket</span>
+        <span class="vocab-spanish">Supermercado</span>
+        <span class="vocab-phonetic">/ˈsuːpərmɑːrkɪt/</span>
+        <button class="sound-btn" onclick="event.stopPropagation();speakWord('supermarket')">🔊</button>
+      </div>
+    </div>
+
+    <button class="btn btn-nav" onclick="goToSection(2)">¡Aprendí el vocabulario! Siguiente ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       SECCIÓN 2: FRASES CLAVE
+  ===================================================== -->
+  <div class="section-card" id="sec2">
+    <span class="section-badge badge-lesson">📚 Lección 2 de 8</span>
+    <h2 class="section-title">💬 Frases para Dar Direcciones</h2>
+    <p class="section-intro">
+      Ahora vamos a aprender las <strong>frases completas</strong> que usamos para dar 
+      direcciones. ¡Escucha cada una haciendo clic! 🔊
+    </p>
+
+    <div class="hint-box">
+      💡 <strong>Recuerda:</strong> En inglés siempre decimos el <em>verbo</em> primero: 
+      <strong>Go straight</strong>, <strong>Turn right</strong>...
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('Go straight two blocks')">
+      <span style="font-size:36px;">⬆️</span>
+      <div>
+        <div class="phrase-english">Go straight two blocks</div>
+        <div class="phrase-spanish">🇨🇱 Sigue derecho dos cuadras</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('Go straight two blocks')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('Turn left at the school')">
+      <span style="font-size:36px;">⬅️🏫</span>
+      <div>
+        <div class="phrase-english">Turn left at the school</div>
+        <div class="phrase-spanish">🇨🇱 Gira a la izquierda en el colegio</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('Turn left at the school')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('Turn right at the park')">
+      <span style="font-size:36px;">➡️🌳</span>
+      <div>
+        <div class="phrase-english">Turn right at the park</div>
+        <div class="phrase-spanish">🇨🇱 Gira a la derecha en el parque</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('Turn right at the park')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('The hospital is next to the store')">
+      <span style="font-size:36px;">🏥🏪</span>
+      <div>
+        <div class="phrase-english">The hospital is next to the store</div>
+        <div class="phrase-spanish">🇨🇱 El hospital está al lado de la tienda</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('The hospital is next to the store')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('The school is in front of the park')">
+      <span style="font-size:36px;">🏫👁️🌳</span>
+      <div>
+        <div class="phrase-english">The school is in front of the park</div>
+        <div class="phrase-spanish">🇨🇱 El colegio está frente al parque</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('The school is in front of the park')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('Cross the street and stop')">
+      <span style="font-size:36px;">🚶🛑</span>
+      <div>
+        <div class="phrase-english">Cross the street and stop</div>
+        <div class="phrase-spanish">🇨🇱 Cruza la calle y para</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('Cross the street and stop')">🔊</button>
+    </div>
+
+    <div class="phrase-card" onclick="speakWord('Where is the library? It is behind the supermarket.')">
+      <span style="font-size:36px;">📚🛒</span>
+      <div>
+        <div class="phrase-english">Where is the library?<br>It is behind the supermarket.</div>
+        <div class="phrase-spanish">🇨🇱 ¿Dónde está la biblioteca? Está detrás del supermercado.</div>
+      </div>
+      <button class="sound-btn" onclick="event.stopPropagation();speakWord('Where is the library? It is behind the supermarket.')">🔊</button>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="hint-box">
+      🎯 <strong>Estructura fácil:</strong><br>
+      👉 Verbo + dirección → <strong>Turn left / Go straight</strong><br>
+      👉 Lugar + is + posición → <strong>The park is next to the school</strong>
+    </div>
+
+    <button class="btn btn-nav" onclick="goToSection(3)">¡Entendí las frases! Siguiente ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       JUEGO 1: MEMORAMA / MATCHING
+  ===================================================== -->
+  <div class="section-card" id="sec3">
+    <span class="section-badge badge-game">🎮 Juego 1 de 5</span>
+    <h2 class="section-title">🃏 ¡Memorama de Palabras!</h2>
+    <p class="section-intro">
+      <strong>¿Cómo jugar?</strong> Haz clic en una palabra en inglés a la izquierda 
+      y luego en su traducción en español a la derecha. ¡Une los pares correctos! 
+      Si aciertas, ¡ambas tarjetas se pondrán verdes! 🟢
+    </p>
+
+    <div class="game-score-bar">
+      <span class="score-label">⭐ Pares encontrados:</span>
+      <span class="score-value" id="matchScore">0</span>
+      <span class="score-label">/ 7</span>
+      <span class="score-label" style="margin-left:auto;">❤️ Intentos: <span id="matchAttempts">0</span></span>
+    </div>
+
+    <div class="match-grid">
+      <div class="match-col" id="matchLeft"></div>
+      <div class="match-col" id="matchRight"></div>
+    </div>
+
+    <div id="matchResult"></div>
+    <button class="btn btn-orange" onclick="initMatchGame()" style="margin-top:12px;">🔄 Reiniciar juego</button>
+    <button class="btn btn-nav" id="matchNext" style="display:none;" onclick="goToSection(4)">¡Siguiente actividad! ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       JUEGO 2: COMPLETA LA FRASE
+  ===================================================== -->
+  <div class="section-card" id="sec4">
+    <span class="section-badge badge-game">🎮 Juego 2 de 5</span>
+    <h2 class="section-title">✏️ ¡Completa las Frases!</h2>
+    <p class="section-intro">
+      Elige la palabra correcta del <strong>banco de palabras</strong> y escríbela en el espacio en blanco. 
+      Luego haz clic en <strong>"¡Revisar!"</strong> para ver cuántas acertaste. 🎯
+    </p>
+
+    <div class="hint-box">
+      🏦 <strong>Banco de palabras — Word Bank:</strong>
+      <div class="word-bank" id="wordBank4" style="margin:8px 0 0;"></div>
+    </div>
+
+    <div id="fillBlanks"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn btn-success" onclick="checkFillBlanks()">✅ ¡Revisar!</button>
+      <button class="btn btn-orange" onclick="initFillBlanks()">🔄 Reiniciar</button>
+    </div>
+    <div id="fillResult" style="margin-top:12px;"></div>
+    <button class="btn btn-nav" id="fillNext" style="display:none;" onclick="goToSection(5)">¡Siguiente actividad! ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       JUEGO 3: SELECCIÓN MÚLTIPLE — MAPA
+  ===================================================== -->
+  <div class="section-card" id="sec5">
+    <span class="section-badge badge-game">🎮 Juego 3 de 5</span>
+    <h2 class="section-title">🗺️ ¡Lee el Mapa y Responde!</h2>
+    <p class="section-intro">
+      Mira el mapa de la ciudad aquí abajo. Luego responde las preguntas eligiendo 
+      la respuesta correcta. ¡Usa el mapa como ayuda! 🔍
+    </p>
+
+    <!-- CITY MAP -->
+    <div style="background:#E0F7FA;border-radius:20px;padding:16px;margin:14px 0;border:3px solid #4ECDC4;overflow:auto;">
+      <div style="font-weight:800;color:#0E7490;margin-bottom:10px;font-size:15px;">🏙️ Map of Happy Town</div>
+      <table style="border-collapse:collapse;width:100%;min-width:360px;">
+        <tr>
+          <td style="border:2px solid #ccc;padding:10px;background:#DBEAFE;text-align:center;font-size:22px;border-radius:8px;">🏫<br><small style="font-size:11px;font-weight:700;color:#1E40AF">School</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">⬆️<br><small style="font-size:10px;color:#6B7280">Street</small></td>
+          <td style="border:2px solid #ccc;padding:10px;background:#DCFCE7;text-align:center;font-size:22px;border-radius:8px;">🌳<br><small style="font-size:11px;font-weight:700;color:#166534">Park</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">↕️</td>
+          <td style="border:2px solid #ccc;padding:10px;background:#FEF9C3;text-align:center;font-size:22px;border-radius:8px;">🏦<br><small style="font-size:11px;font-weight:700;color:#854D0E">Bank</small></td>
+        </tr>
+        <tr>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;">➡️</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;">⬅️</td>
+        </tr>
+        <tr>
+          <td style="border:2px solid #ccc;padding:10px;background:#FFEDD5;text-align:center;font-size:22px;border-radius:8px;">🏥<br><small style="font-size:11px;font-weight:700;color:#9A3412">Hospital</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">⬆️</td>
+          <td style="border:2px solid #ccc;padding:10px;background:#F3E8FF;text-align:center;font-size:22px;border-radius:8px;">🏪<br><small style="font-size:11px;font-weight:700;color:#6B21A8">Store</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">↕️</td>
+          <td style="border:2px solid #ccc;padding:10px;background:#FCE7F3;text-align:center;font-size:22px;border-radius:8px;">📚<br><small style="font-size:11px;font-weight:700;color:#9D174D">Library</small></td>
+        </tr>
+        <tr>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;">⬇️</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;color:#9CA3AF;font-size:12px;">road</td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;">⬇️</td>
+        </tr>
+        <tr>
+          <td style="border:2px solid #ccc;padding:10px;background:#CCFBF1;text-align:center;font-size:22px;border-radius:8px;">🛒<br><small style="font-size:11px;font-weight:700;color:#0F766E">Supermarket</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">➡️</td>
+          <td style="border:2px solid #ccc;padding:10px;background:#FEF3C7;text-align:center;font-size:22px;border-radius:8px;">🏠<br><small style="font-size:11px;font-weight:700;color:#92400E">House</small></td>
+          <td style="border:2px solid #d1d5db;padding:10px;background:#F9FAFB;text-align:center;font-size:18px;">↕️</td>
+          <td style="border:2px solid #ccc;padding:10px;background:#FEE2E2;text-align:center;font-size:22px;border-radius:8px;">🍕<br><small style="font-size:11px;font-weight:700;color:#991B1B">Restaurant</small></td>
+        </tr>
+      </table>
+    </div>
+
+    <div id="mapQuestions"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn btn-success" onclick="checkMapQuiz()">✅ ¡Revisar!</button>
+      <button class="btn btn-orange" onclick="initMapQuiz()">🔄 Reiniciar</button>
+    </div>
+    <div id="mapResult" style="margin-top:12px;"></div>
+    <button class="btn btn-nav" id="mapNext" style="display:none;" onclick="goToSection(6)">¡Siguiente actividad! ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       JUEGO 4: LABERINTO INTERACTIVO
+  ===================================================== -->
+  <div class="section-card" id="sec6">
+    <span class="section-badge badge-game">🎮 Juego 4 de 5</span>
+    <h2 class="section-title">🌀 ¡Laberinto de Direcciones!</h2>
+    <p class="section-intro">
+      ¡Ayuda al niño 🧒 a llegar a la escuela 🏫! Antes de presionar cada botón de dirección, 
+      <strong>di en voz alta</strong> la dirección en inglés. ¿Puedes llegar sin perderte? 🎯
+    </p>
+    <div class="hint-box">
+      🗣️ <strong>Di en voz alta:</strong> "Go straight", "Turn left", "Turn right" — ¡cada vez que presiones un botón!
+    </div>
+    <div class="maze-wrap">
+      <canvas id="mazeCanvas" width="350" height="350"></canvas>
+      <div style="text-align:center;font-size:14px;font-weight:700;color:#6B7280;margin-top:4px;" id="mazeMsg">Usa los botones para mover al niño 🧒</div>
+      <div class="dir-pad">
+        <button class="maze-dir-btn dir-up" onclick="movePlayer(0,-1)">⬆️</button>
+        <button class="maze-dir-btn dir-left" onclick="movePlayer(-1,0)">⬅️</button>
+        <button class="maze-dir-btn dir-right" onclick="movePlayer(1,0)">➡️</button>
+        <button class="maze-dir-btn dir-down" onclick="movePlayer(0,1)">⬇️</button>
+      </div>
+      <button class="btn btn-orange" onclick="initMaze()">🔄 Reiniciar laberinto</button>
+      <div id="mazeSteps" style="font-size:14px;color:#6B7280;font-weight:700;text-align:center;max-width:340px;line-height:1.6;"></div>
+    </div>
+    <button class="btn btn-nav" id="mazeNext" style="display:none;" onclick="goToSection(7)">¡Siguiente actividad! ➡️</button>
+  </div>
+
+  <!-- ====================================================
+       JUEGO 5: HISTORIA INTERACTIVA
+  ===================================================== -->
+  <div class="section-card" id="sec7">
+    <span class="section-badge badge-game">🎮 Juego 5 de 5</span>
+    <h2 class="section-title">📖 ¡Cuento Interactivo!</h2>
+    <p class="section-intro">
+      ¡Eres el protagonista de esta historia! En cada parte debes elegir 
+      <strong>la dirección correcta en inglés</strong> para avanzar en el cuento. 
+      ¿Lograrás llegar a destino? 🌟
+    </p>
+    <div id="storyContainer"></div>
+  </div>
+
+  <!-- ====================================================
+       SECCIÓN 6: PRÁCTICA DE ESCRITURA
+  ===================================================== -->
+  <div class="section-card" id="sec8">
+    <span class="section-badge badge-practice">✍️ Práctica Final</span>
+    <h2 class="section-title">✍️ ¡Escribe tus Propias Direcciones!</h2>
+    <p class="section-intro">
+      ¡Ya casi terminas! Ahora vas a escribir tú mismo las direcciones en inglés. 
+      Lee cada situación en español y escribe la respuesta en inglés en la cajita. 💪
+    </p>
+
+    <div style="margin:16px 0;">
+      <div class="mc-question" style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-left-color:#F97316;">
+        <div class="mc-q-text">1. 🗺️ Tu amigo quiere ir al parque. Está al final de la calle. Dile que siga recto.</div>
+        <input class="text-input" id="write1" placeholder="Escribe en inglés aquí..." type="text" autocomplete="off">
+        <div style="font-size:12px;color:#9CA3AF;margin-top:4px;font-weight:600;">💡 Pista: Empieza con "Go..."</div>
+      </div>
+
+      <div class="mc-question" style="background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border-left-color:#22C55E;">
+        <div class="mc-q-text">2. 🏪 La tienda está a la izquierda del colegio. Dile que gire a la izquierda en el colegio.</div>
+        <input class="text-input" id="write2" placeholder="Escribe en inglés aquí..." type="text" autocomplete="off">
+        <div style="font-size:12px;color:#9CA3AF;margin-top:4px;font-weight:600;">💡 Pista: Empieza con "Turn..."</div>
+      </div>
+
+      <div class="mc-question" style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-left-color:#3B82F6;">
+        <div class="mc-q-text">3. 🏥 El hospital está al lado del parque. Escribe esa frase completa.</div>
+        <input class="text-input" id="write3" placeholder="Escribe en inglés aquí..." type="text" autocomplete="off">
+        <div style="font-size:12px;color:#9CA3AF;margin-top:4px;font-weight:600;">💡 Pista: "The hospital is..."</div>
+      </div>
+
+      <div class="mc-question" style="background:linear-gradient(135deg,#FDF4FF,#F3E8FF);border-left-color:#A855F7;">
+        <div class="mc-q-text">4. 🌳 Alguien pregunta ¿dónde está el parque? Está detrás de la biblioteca. Responde en inglés.</div>
+        <input class="text-input" id="write4" placeholder="Escribe en inglés aquí..." type="text" autocomplete="off">
+        <div style="font-size:12px;color:#9CA3AF;margin-top:4px;font-weight:600;">💡 Pista: "The park is behind..."</div>
+      </div>
+
+      <div class="mc-question" style="background:linear-gradient(135deg,#FFF1F2,#FFE4E6);border-left-color:#F43F5E;">
+        <div class="mc-q-text">5. 🚶 Para llegar al supermercado debes: cruzar la calle y girar a la derecha. Escribe esas dos instrucciones.</div>
+        <textarea class="big-input" id="write5" placeholder="Escribe ambas instrucciones en inglés aquí..."></textarea>
+        <div style="font-size:12px;color:#9CA3AF;margin-top:4px;font-weight:600;">💡 Pista: Usa "Cross..." y "Turn..."</div>
+      </div>
+
+      <div class="mc-question" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border-left-color:#10B981;">
+        <div class="mc-q-text">6. 🎤 ¡Desafío extra! Escribe cómo llegar desde tu casa hasta el colegio usando al menos 3 instrucciones en inglés. ¡Sé creativo! 🌟</div>
+        <textarea class="big-input" id="write6" placeholder="Escribe tu recorrido aquí... (al menos 3 instrucciones en inglés)"></textarea>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="saveWriting()">💾 Guardar mis respuestas</button>
+      <button class="btn btn-orange" onclick="clearWriting()">🗑️ Borrar todo</button>
+    </div>
+    <div id="writingMsg" style="margin-top:10px;"></div>
+    <button class="btn btn-nav" onclick="goToSection(9)" style="margin-top:16px;">Ver mi resultado final 🏆</button>
+  </div>
+
+  <!-- ====================================================
+       PANTALLA FINAL
+  ===================================================== -->
+  <div class="section-card" id="sec9">
+    <div class="end-screen">
+      <span class="trophy">🏆</span>
+      <h2 class="section-title" style="font-size:32px;text-align:center;">¡FELICIDADES!</h2>
+      <p style="font-size:17px;color:#4B5563;margin:10px 0 20px;line-height:1.7;">
+        ¡Completaste la clase de inglés! 🎉<br>
+        Hoy aprendiste a <strong>dar direcciones en inglés</strong> como un profesional.<br><br>
+        Recuerda practicar estas palabras todos los días:
+      </p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0;">
+        <span onclick="speakWord('Go straight')" style="background:#DBEAFE;border-radius:20px;padding:8px 16px;font-weight:800;color:#1E40AF;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">⬆️ Go straight 🔊</span>
+        <span onclick="speakWord('Turn left')" style="background:#DCFCE7;border-radius:20px;padding:8px 16px;font-weight:800;color:#166534;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">⬅️ Turn left 🔊</span>
+        <span onclick="speakWord('Turn right')" style="background:#FEF3C7;border-radius:20px;padding:8px 16px;font-weight:800;color:#92400E;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">➡️ Turn right 🔊</span>
+        <span onclick="speakWord('Cross the street')" style="background:#F3E8FF;border-radius:20px;padding:8px 16px;font-weight:800;color:#6B21A8;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">🚶 Cross the street 🔊</span>
+        <span onclick="speakWord('next to')" style="background:#FFEDD5;border-radius:20px;padding:8px 16px;font-weight:800;color:#9A3412;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">🤝 Next to 🔊</span>
+        <span onclick="speakWord('in front of')" style="background:#FCE7F3;border-radius:20px;padding:8px 16px;font-weight:800;color:#9D174D;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">👁️ In front of 🔊</span>
+        <span onclick="speakWord('behind')" style="background:#FEE2E2;border-radius:20px;padding:8px 16px;font-weight:800;color:#991B1B;cursor:pointer;font-size:15px;" title="Haz clic para escuchar">👀 Behind 🔊</span>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#667eea,#764ba2);border-radius:20px;padding:20px;color:white;margin:16px 0;">
+        <div style="font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:10px;">⭐ Mi puntaje de hoy:</div>
+        <div style="font-size:48px;font-family:'Fredoka One',cursive;" id="finalScore">--</div>
+        <div style="font-size:15px;opacity:.85;margin-top:6px;" id="finalMsg">¡Completa los juegos para ver tu puntaje!</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="goToSection(1)" style="margin:8px;">🔄 ¡Repetir la clase!</button>
+      <button class="btn btn-orange" onclick="launchConfetti()" style="margin:8px;">🎊 ¡Celebrar!</button>
+    </div>
+  </div>
+
+</div><!-- end wrapper -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// UTILITY
+// ============================================================
+let currentSection = 1;
+const TOTAL_SECTIONS = 9;
+let scores = { match:0, fill:0, map:0, maze:0, story:0 };
+
+function goToSection(n) {
+  document.getElementById('sec' + currentSection).classList.remove('active');
+  currentSection = n;
+  const el = document.getElementById('sec' + n);
+  el.classList.add('active');
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+  updateNavDots();
+  if(n===3) initMatchGame();
+  if(n===4) initFillBlanks();
+  if(n===5) initMapQuiz();
+  if(n===6) initMaze();
+  if(n===7) initStory();
+  if(n===9) showFinalScore();
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+let timerVal = 3600, timerRunning = false, timerInterval;
+function toggleTimer() {
+  timerRunning = !timerRunning;
+  document.getElementById('timerBtn').textContent = timerRunning ? '⏸ Pausar' : '▶ Continuar';
+  if(timerRunning) timerInterval = setInterval(tickTimer, 1000);
+  else clearInterval(timerInterval);
+}
+function tickTimer() {
+  if(timerVal <= 0) { clearInterval(timerInterval); return; }
+  timerVal--;
+  const m = Math.floor(timerVal/60).toString().padStart(2,'0');
+  const s = (timerVal%60).toString().padStart(2,'0');
+  document.getElementById('classTimer').textContent = m+':'+s;
+  if(timerVal === 0) document.getElementById('classTimer').textContent = '¡Tiempo!';
+}
+
+// ============================================================
+// NAV DOTS
+// ============================================================
+function updateNavDots() {
+  const c = document.getElementById('navDots');
+  c.innerHTML = '';
+  const labels = ['📚','💬','🃏','✏️','🗺️','🌀','📖','✍️','🏆'];
+  for(let i=1; i<=TOTAL_SECTIONS; i++) {
+    const b = document.createElement('button');
+    b.className = 'nav-dot' + (i===currentSection?' active':(i<currentSection?' done':''));
+    b.title = labels[i-1];
+    b.onclick = (()=>{ const n=i; return ()=>goToSection(n); })();
+    c.appendChild(b);
+  }
+}
+
+// ============================================================
+// STARS
+// ============================================================
+(function() {
+  const c = document.getElementById('starsBg');
+  const emojis = ['⭐','🌟','✨','💫','🌈','🎈','🎉','🦋','🌸'];
+  for(let i=0;i<18;i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.textContent = emojis[i % emojis.length];
+    s.style.left = (Math.random()*100) + '%';
+    s.style.top = (Math.random()*100) + '%';
+    s.style.fontSize = (16 + Math.random()*18) + 'px';
+    s.style.animationDelay = (Math.random()*6) + 's';
+    s.style.animationDuration = (4+Math.random()*4) + 's';
+    c.appendChild(s);
+  }
+})();
+
+// ============================================================
+// SPEECH
+// ============================================================
+function speakWord(text) {
+  if(!window.speechSynthesis) { showToast('Tu navegador no soporta audio 😢','error'); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.82; u.pitch = 1.1;
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v => v.lang==='en-US') || voices.find(v => v.lang.startsWith('en'));
+  if(v) u.voice = v;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+// GAME 1: MATCHING
+// ============================================================
+const matchPairs = [
+  { en:'Go straight', es:'Sigue derecho' },
+  { en:'Turn left', es:'Gira a la izquierda' },
+  { en:'Turn right', es:'Gira a la derecha' },
+  { en:'Cross the street', es:'Cruza la calle' },
+  { en:'Next to', es:'Al lado de' },
+  { en:'In front of', es:'Frente a' },
+  { en:'Behind', es:'Detrás de' },
+];
+let matchSelected = null, matchDone = 0, matchAttempts2 = 0, matchPairsCompleted = {};
+
+function shuffle(a) { return [...a].sort(()=>Math.random()-.5); }
+
+function initMatchGame() {
+  matchSelected = null; matchDone = 0; matchAttempts2 = 0; matchPairsCompleted = {};
+  document.getElementById('matchScore').textContent = '0';
+  document.getElementById('matchAttempts').textContent = '0';
+  document.getElementById('matchResult').innerHTML = '';
+  document.getElementById('matchNext').style.display = 'none';
+
+  const left = document.getElementById('matchLeft');
+  const right = document.getElementById('matchRight');
+  left.innerHTML = ''; right.innerHTML = '';
+
+  const shufEn = shuffle(matchPairs);
+  const shufEs = shuffle(matchPairs);
+
+  shufEn.forEach((p,i) => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.dataset.en = p.en; d.dataset.side = 'left';
+    d.textContent = p.en;
+    d.onclick = function() { handleMatchClick(this); };
+    left.appendChild(d);
+  });
+  shufEs.forEach((p,i) => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.dataset.en = p.en; d.dataset.side = 'right';
+    d.textContent = p.es;
+    d.onclick = function() { handleMatchClick(this); };
+    right.appendChild(d);
+  });
+}
+
+function handleMatchClick(el) {
+  if(el.classList.contains('correct')) return;
+  if(matchSelected === el) { el.classList.remove('selected'); matchSelected = null; return; }
+
+  if(!matchSelected) {
+    el.classList.add('selected');
+    matchSelected = el;
+  } else {
+    matchAttempts2++;
+    document.getElementById('matchAttempts').textContent = matchAttempts2;
+
+    const bothSameEN = matchSelected.dataset.en === el.dataset.en;
+    const differentSides = matchSelected.dataset.side !== el.dataset.side;
+
+    if(bothSameEN && differentSides) {
+      matchSelected.classList.remove('selected');
+      matchSelected.classList.add('correct');
+      el.classList.add('correct');
+      matchSelected.onclick = null; el.onclick = null;
+      matchDone++;
+      document.getElementById('matchScore').textContent = matchDone;
+      speakWord(matchSelected.dataset.en);
+      showToast('✅ ¡Correcto! ' + matchSelected.dataset.en, 'success');
+      launchMiniConfetti();
+      matchSelected = null;
+      if(matchDone === matchPairs.length) {
+        scores.match = Math.max(0, 10 - matchAttempts2 + matchPairs.length);
+        document.getElementById('matchResult').innerHTML = '<div class="result-msg success">🎉 ¡Completaste el memorama! ¡Excelente trabajo!</div>';
+        document.getElementById('matchNext').style.display = 'flex';
+      }
+    } else {
+      matchSelected.classList.remove('selected');
+      matchSelected.classList.add('wrong');
+      el.classList.add('wrong');
+      showToast('❌ ¡Intenta de nuevo!', 'error');
+      const s = matchSelected, e = el;
+      setTimeout(() => { s.classList.remove('wrong'); e.classList.remove('wrong'); }, 700);
+      matchSelected = null;
+    }
+  }
+}
+
+// ============================================================
+// GAME 2: FILL IN THE BLANKS
+// ============================================================
+const fillData = [
+  { before:'', blank:'Go straight', after:' two blocks to the school.', answer:'Go straight', hint:'⬆️ sigue recto' },
+  { before:'Turn ', blank:'left', after:' at the park.', answer:'left', hint:'⬅️ izquierda' },
+  { before:'The hospital is ', blank:'next to', after:' the store.', answer:'next to', hint:'🤝 al lado de' },
+  { before:'', blank:'Cross the street', after:' and you will see the library.', answer:'Cross the street', hint:'🚶 cruza la calle' },
+  { before:'The school is ', blank:'in front of', after:' the supermarket.', answer:'in front of', hint:'👁️ frente a' },
+  { before:'Turn ', blank:'right', after:' at the bank.', answer:'right', hint:'➡️ derecha' },
+  { before:'The park is ', blank:'behind', after:' the school.', answer:'behind', hint:'👀 detrás de' },
+];
+const bankWords = ['Go straight','left','next to','Cross the street','in front of','right','behind'];
+
+function initFillBlanks() {
+  const wb = document.getElementById('wordBank4');
+  wb.innerHTML = '';
+  bankWords.forEach(w => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = w;
+    chip.onclick = () => speakWord(w);
+    wb.appendChild(chip);
+  });
+
+  const fb = document.getElementById('fillBlanks');
+  fb.innerHTML = '';
+  fillData.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'sentence-row';
+    row.innerHTML = `
+      <span style="font-size:18px;font-weight:900;color:#A855F7;">${i+1}.</span>
+      <span>${item.before}</span>
+      <input class="blank-input" id="fill_${i}" placeholder="..." type="text" autocomplete="off" spellcheck="false">
+      <span>${item.after}</span>
+      <small style="color:#9CA3AF;font-size:12px;">(${item.hint})</small>
+    `;
+    fb.appendChild(row);
+  });
+  document.getElementById('fillResult').innerHTML = '';
+  document.getElementById('fillNext').style.display = 'none';
+}
+
+function checkFillBlanks() {
+  let correct = 0;
+  fillData.forEach((item, i) => {
+    const inp = document.getElementById('fill_' + i);
+    const val = (inp.value || '').trim().toLowerCase();
+    const ans = item.answer.toLowerCase();
+    inp.classList.remove('correct','wrong');
+    if(val === ans) {
+      inp.classList.add('correct');
+      correct++;
+    } else if(val !== '') {
+      inp.classList.add('wrong');
+    }
+  });
+  scores.fill = correct;
+  const pct = Math.round((correct/fillData.length)*100);
+  const msg = correct === fillData.length
+    ? `<div class="result-msg success">🎉 ¡Perfecto! Todas correctas (${correct}/${fillData.length})</div>`
+    : `<div class="result-msg error">📝 Obtuviste ${correct}/${fillData.length} (${pct}%). ¡Revisa las que están en rojo y corrige!</div>`;
+  document.getElementById('fillResult').innerHTML = msg;
+  if(correct >= fillData.length - 2) document.getElementById('fillNext').style.display = 'flex';
+  if(correct > 0) launchMiniConfetti();
+}
+
+// ============================================================
+// GAME 3: MAP QUIZ
+// ============================================================
+const mapQs = [
+  {
+    q:'👀 ¿Cuál de estas opciones describe correctamente la posición del Hospital?',
+    opts:['The hospital is behind the school','The hospital is in front of the park','The hospital is behind the library'],
+    correct:0,
+    audio:'he hospital is behind the school'
+  },
+  {
+    q:'📍 ¿Qué dirección darías para ir de la escuela 🏫 al parque 🌳?',
+    opts:['Turn left','Go straight','Turn right'],
+    correct:1,
+    audio:'Go straight'
+  },
+  {
+    q:'🏪 ¿Dónde está la tienda (Store)?',
+    opts:['Next to the hospital','In front of the supermarket','Behind the school'],
+    correct:0,
+    audio:'Next to the hospital'
+  },
+  {
+    q:'📚 ¿Cómo llegas de la tienda (Store) a la biblioteca (Library)?',
+    opts:['Turn left','Go straight','Turn right'],
+    correct:1,
+    audio:'Go straight'
+  },
+  {
+    q:'🛒 El supermercado está...',
+    opts:['In front of the store','Next to the school','Behind the hospital'],
+    correct:2,
+    audio:'Behind the hospital'
+  },
+  {
+    q:'🏦 ¿Dónde está el banco (Bank)?',
+    opts:['Next to the park','In front of the library','Behind the supermarket'],
+    correct:0,
+    audio:'Next to the park'
+  },
+];
+
+let mapAnswers = {};
+function initMapQuiz() {
+  mapAnswers = {};
+  document.getElementById('mapResult').innerHTML = '';
+  document.getElementById('mapNext').style.display = 'none';
+  const c = document.getElementById('mapQuestions');
+  c.innerHTML = '';
+  mapQs.forEach((q,i) => {
+    const div = document.createElement('div');
+    div.className = 'mc-question';
+    div.innerHTML = `<div class="mc-q-text">${i+1}. ${q.q}</div><div class="mc-options" id="mapOpts_${i}"></div>`;
+    q.opts.forEach((opt,j) => {
+      const btn = document.createElement('button');
+      btn.className = 'mc-opt';
+      btn.textContent = opt;
+      btn.onclick = function() {
+        document.querySelectorAll(`#mapOpts_${i} .mc-opt`).forEach(b=>b.classList.remove('selected-opt'));
+        this.style.borderColor = '#8B5CF6';
+        this.style.background = '#EDE9FE';
+        mapAnswers[i] = j;
+        speakWord(opt);
+      };
+      div.querySelector('.mc-options').appendChild(btn);
+    });
+    c.appendChild(div);
+  });
+}
+
+function checkMapQuiz() {
+  let correct = 0;
+  mapQs.forEach((q,i) => {
+    const opts = document.querySelectorAll(`#mapOpts_${i} .mc-opt`);
+    opts.forEach((btn,j) => {
+      btn.classList.add('disabled');
+      btn.style.background = ''; btn.style.borderColor = '';
+      if(j === q.correct) btn.classList.add('correct');
+      else if(mapAnswers[i] === j && j !== q.correct) btn.classList.add('wrong');
+    });
+    if(mapAnswers[i] === q.correct) correct++;
+  });
+  scores.map = correct;
+  const msg = correct >= 5
+    ? `<div class="result-msg success">🗺️ ¡Excelente! ${correct}/${mapQs.length} correctas. ¡Eres un experto del mapa!</div>`
+    : `<div class="result-msg error">📍 ${correct}/${mapQs.length} correctas. ¡Revisa el mapa y vuelve a intentarlo!</div>`;
+  document.getElementById('mapResult').innerHTML = msg;
+  if(correct >= 4) { document.getElementById('mapNext').style.display='flex'; launchMiniConfetti(); }
+}
+
+// ============================================================
+// GAME 4: MAZE
+// ============================================================
+const MAZE_SIZE = 7;
+const mazeLayout = [
+  [1,1,1,1,1,1,1],
+  [1,0,0,0,1,0,1],
+  [1,0,1,0,1,0,1],
+  [1,0,1,0,0,0,1],
+  [1,0,1,1,1,0,1],
+  [1,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1],
+];
+const START = {x:1,y:1};
+const GOAL  = {x:5,y:5};
+let playerPos = {...START};
+let moveCount = 0;
+let mazeWon = false;
+let stepsLog = [];
+
+function initMaze() {
+  playerPos = {...START}; moveCount = 0; mazeWon = false; stepsLog = [];
+  document.getElementById('mazeMsg').textContent = 'Usa los botones para mover al niño 🧒';
+  document.getElementById('mazeSteps').innerHTML = '';
+  document.getElementById('mazeNext').style.display = 'none';
+  drawMaze();
+}
+
+function movePlayer(dx, dy) {
+  if(mazeWon) return;
+  const nx = playerPos.x + dx;
+  const ny = playerPos.y + dy;
+  if(nx<0||ny<0||nx>=MAZE_SIZE||ny>=MAZE_SIZE) return;
+  if(mazeLayout[ny][nx] === 1) {
+    document.getElementById('mazeMsg').textContent = '🧱 ¡Hay una pared ahí! Intenta otra dirección.';
+    showToast('🧱 Hay una pared aquí!', 'error');
+    return;
+  }
+  playerPos = {x:nx, y:ny};
+  moveCount++;
+
+  let dirWord = '';
+  if(dx===1) dirWord='Turn right ➡️';
+  else if(dx===-1) dirWord='Turn left ⬅️';
+  else if(dy===-1) dirWord='Go straight ⬆️';
+  else dirWord='Go back ⬇️';
+
+  stepsLog.push(dirWord);
+  speakWord(dirWord.replace(/[➡️⬅️⬆️⬇️]/g,'').trim());
+
+  const sEl = document.getElementById('mazeSteps');
+  sEl.innerHTML = '<strong style="color:#6B7280;">Pasos: </strong>' + stepsLog.map(s=>`<span class="path-step">${s}</span>`).join('');
+
+  drawMaze();
+
+  if(playerPos.x===GOAL.x && playerPos.y===GOAL.y) {
+    mazeWon = true;
+    scores.maze = Math.max(5, 15 - moveCount);
+    document.getElementById('mazeMsg').textContent = '🎉 ¡Llegaste a la escuela! ¡Increíble! En '+moveCount+' movimientos.';
+    showToast('🏫 ¡Llegaste! ¡Bien hecho!', 'success');
+    launchMiniConfetti();
+    setTimeout(() => { document.getElementById('mazeNext').style.display='flex'; }, 1200);
+  }
+}
+
+function drawMaze() {
+  const canvas = document.getElementById('mazeCanvas');
+  const ctx = canvas.getContext('2d');
+  const cw = canvas.width, ch = canvas.height;
+  const cs = cw / MAZE_SIZE;
+
+  ctx.clearRect(0,0,cw,ch);
+
+  // Background
+  ctx.fillStyle = '#F0FDF4';
+  ctx.fillRect(0,0,cw,ch);
+
+  for(let row=0;row<MAZE_SIZE;row++) {
+    for(let col=0;col<MAZE_SIZE;col++) {
+      const x=col*cs, y=row*cs;
+      if(mazeLayout[row][col]===1) {
+        // Wall
+        ctx.fillStyle = '#A855F7';
+        roundRect(ctx,x+2,y+2,cs-4,cs-4,8);
+        ctx.fillStyle = '#7C3AED';
+        roundRect(ctx,x+4,y+4,cs-8,cs-8,6);
+      } else {
+        // Path
+        ctx.fillStyle = row%2===col%2 ? '#F9FAFB':'#F3F4F6';
+        ctx.fillRect(x,y,cs,cs);
+      }
+    }
+  }
+
+  // Goal
+  ctx.font = (cs*0.65)+'px serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('🏫', GOAL.x*cs + cs/2, GOAL.y*cs + cs/2);
+
+  // Player
+  ctx.fillText('🧒', playerPos.x*cs + cs/2, playerPos.y*cs + cs/2);
+
+  // Grid lines
+  ctx.strokeStyle='rgba(0,0,0,.05)'; ctx.lineWidth=1;
+  for(let i=0;i<=MAZE_SIZE;i++) {
+    ctx.beginPath(); ctx.moveTo(i*cs,0); ctx.lineTo(i*cs,ch); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*cs); ctx.lineTo(cw,i*cs); ctx.stroke();
+  }
+}
+
+function roundRect(ctx,x,y,w,h,r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath(); ctx.fill();
+}
+
+// ============================================================
+// GAME 5: INTERACTIVE STORY
+// ============================================================
+const storySteps = [
+  {
+    scene:'🏠',
+    text:'Es un día soleado. Estás en tu casa y quieres ir al parque 🌳. Sales por la puerta principal y debes seguir recto. ¿Qué dirección sigues?',
+    options:[
+      { text:'Go straight ⬆️', audio:'Go straight', correct:true, result:'¡Perfecto! Sigues recto por la calle principal. ¡El parque está cerca!' },
+      { text:'Turn left ⬅️', audio:'Turn left', correct:false, result:'¡Uy! Esa calle lleva al hospital. Intenta de nuevo.' },
+    ]
+  },
+  {
+    scene:'🚶🌳',
+    text:'¡Avanzaste! Ahora ves una tienda 🏪 a tu derecha. El parque aparece delante de ti. ¿Qué haces?',
+    options:[
+      { text:'Turn right ➡️', audio:'Turn right', correct:false, result:'¡Uy! Entraste a la tienda en vez de ir al parque. Intenta de nuevo.' },
+      { text:'Go straight ⬆️', audio:'Go straight', correct:true, result:'¡Genial! Sigues recto y el parque aparece delante de ti.' },
+    ]
+  },
+  {
+    scene:'🏪🚶',
+    text:'¡Vas muy bien! Ahora hay una intersección. El parque 🌳 está a tu izquierda. ¿Cuál es la instrucción correcta?',
+    options:[
+      { text:'Turn left ⬅️', audio:'Turn left', correct:true, result:'¡Excelente! Giras a la izquierda y puedes ver el parque.' },
+      { text:'Turn right ➡️', audio:'Turn right', correct:false, result:'Esa dirección te aleja del parque. Intenta de nuevo.' },
+    ]
+  },
+  {
+    scene:'🌳✨',
+    text:'¡Casi llegas! Hay una calle que cruzar. El parque está al otro lado. ¿Qué dices?',
+    options:[
+      { text:'Stop 🛑', audio:'Stop', correct:false, result:'Si te paras, ¡nunca llegas! Necesitas cruzar.' },
+      { text:'Cross the street 🚶', audio:'Cross the street', correct:true, result:'¡Perfecto! Cruzas la calle con cuidado y llegas al parque. ¡LO LOGRASTE!' },
+    ]
+  },
+];
+let storyStep = 0, storyScore = 0;
+
+function initStory() {
+  storyStep = 0; storyScore = 0;
+  renderStory();
+}
+
+function renderStory() {
+  const step = storySteps[storyStep];
+  const c = document.getElementById('storyContainer');
+  c.innerHTML = `
+    <div class="story-scene">${step.scene}</div>
+    <div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:18px;padding:16px 20px;margin:10px 0;border-left:5px solid #3B82F6;">
+      <div style="font-size:18px;font-weight:700;color:var(--dark);line-height:1.6;">${step.text}</div>
+    </div>
+    <div style="background:#F9FAFB;border-radius:14px;padding:12px;margin:8px 0;font-size:14px;font-weight:700;color:#6B7280;">
+      📊 Paso ${storyStep+1} de ${storySteps.length} &nbsp;|&nbsp; ⭐ Aciertos: ${storyScore}
+    </div>
+    <div class="story-choices" id="storyChoices"></div>
+    <div id="storyFeedback"></div>
+  `;
+  step.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'story-choice-btn';
+    btn.innerHTML = opt.text;
+    btn.onclick = () => chooseStory(opt);
+    c.querySelector('#storyChoices').appendChild(btn);
+  });
+}
+
+function chooseStory(opt) {
+  speakWord(opt.audio);
+  const fb = document.getElementById('storyFeedback');
+  document.querySelectorAll('.story-choice-btn').forEach(b=>b.disabled=true);
+  if(opt.correct) {
+    storyScore++;
+    fb.innerHTML = `<div class="result-msg success">✅ ${opt.result}</div>`;
+    launchMiniConfetti();
+    setTimeout(() => {
+      storyStep++;
+      if(storyStep >= storySteps.length) {
+        scores.story = storyScore;
+        document.getElementById('storyContainer').innerHTML = `
+          <div style="text-align:center;padding:20px;">
+            <div style="font-size:64px;animation:bounce 1s infinite;">🎊</div>
+            <div style="font-family:'Fredoka One',cursive;font-size:28px;color:var(--dark);margin:10px 0;">¡Llegaste al parque!</div>
+            <div style="font-size:16px;color:#4B5563;margin-bottom:16px;">Aciertos: ${storyScore}/${storySteps.length} ⭐</div>
+            <button class="btn btn-success" onclick="initStory()">🔄 Jugar de nuevo</button>
+            <button class="btn btn-nav" onclick="goToSection(8)" style="margin-top:12px;">Siguiente actividad ➡️</button>
+          </div>`;
+      } else { renderStory(); }
+    }, 1800);
+  } else {
+    fb.innerHTML = `<div class="result-msg error">❌ ${opt.result}</div>`;
+    setTimeout(() => {
+      document.querySelectorAll('.story-choice-btn').forEach(b=>b.disabled=false);
+      fb.innerHTML='';
+    }, 1600);
+  }
+}
+
+// ============================================================
+// WRITING SECTION
+// ============================================================
+function saveWriting() {
+  const fields = ['write1','write2','write3','write4','write5','write6'];
+  let filled = fields.filter(id => document.getElementById(id).value.trim() !== '').length;
+  const msg = document.getElementById('writingMsg');
+  if(filled === 0) {
+    msg.innerHTML = '<div class="result-msg error">✏️ ¡Escribe al menos una respuesta primero!</div>';
+    return;
+  }
+  msg.innerHTML = `<div class="result-msg success">💾 ¡Guardado! Completaste ${filled}/6 ejercicios. ¡Sigue así!</div>`;
+  if(filled >= 4) launchMiniConfetti();
+}
+
+function clearWriting() {
+  ['write1','write2','write3','write4','write5','write6'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('writingMsg').innerHTML = '';
+}
+
+// ============================================================
+// FINAL SCORE
+// ============================================================
+function showFinalScore() {
+  const total = scores.match + scores.fill + scores.map + scores.maze + scores.story;
+  const el = document.getElementById('finalScore');
+  const msg = document.getElementById('finalMsg');
+  el.textContent = total + ' ⭐';
+  if(total >= 30) {
+    msg.textContent = '🏆 ¡INCREÍBLE! ¡Eres un superstar del inglés!';
+  } else if(total >= 20) {
+    msg.textContent = '🌟 ¡Muy bien! ¡Sigue practicando!';
+  } else {
+    msg.textContent = '💪 ¡Buen intento! ¡Con práctica lo lograrás!';
+  }
+  launchConfetti();
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function launchMiniConfetti() {
+  const colors = ['#FF6B6B','#FFE66D','#4ECDC4','#A855F7','#22C55E','#F97316'];
+  for(let i=0;i<12;i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${20+Math.random()*60}%;background:${colors[i%colors.length]};
+      border-radius:${Math.random()>.5?'50%':'2px'};
+      animation-duration:${1.5+Math.random()*1.5}s;
+      animation-delay:${Math.random()*.3}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3000);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#FF6B6B','#FFE66D','#4ECDC4','#A855F7','#22C55E','#F97316','#EC4899','#3B82F6'];
+  for(let i=0;i<40;i++) {
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `left:${Math.random()*100}%;background:${colors[i%colors.length]};
+        width:${8+Math.random()*8}px;height:${8+Math.random()*8}px;
+        border-radius:${Math.random()>.5?'50%':'2px'};
+        animation-duration:${2+Math.random()*2}s;`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 4000);
+    }, i*60);
+  }
+}
+
+// ============================================================
+// KEYBOARD SUPPORT FOR MAZE
+// ============================================================
+document.addEventListener('keydown', e => {
+  if(currentSection !== 6) return;
+  if(e.key==='ArrowUp') { e.preventDefault(); movePlayer(0,-1); }
+  else if(e.key==='ArrowDown') { e.preventDefault(); movePlayer(0,1); }
+  else if(e.key==='ArrowLeft') { e.preventDefault(); movePlayer(-1,0); }
+  else if(e.key==='ArrowRight') { e.preventDefault(); movePlayer(1,0); }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  updateNavDots();
+  // Pre-load voices
+  if(window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }
+});
+</script>
+</body>
+</html>
